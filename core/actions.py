@@ -1,5 +1,7 @@
+import os
 from pathlib import Path
 import subprocess
+import sys
 
 
 BACKEND_DIR = Path(__file__).parent.parent / "backend" / "linux"
@@ -32,6 +34,15 @@ ACTIONS = [
 def execute_action(action):
     script = BACKEND_DIR / action["script"]
 
-    subprocess.Popen(
-        [str(script)]
-    )
+    if not script.is_file():
+        print(f"错误：脚本不存在：{script}", file=sys.stderr)
+        return
+
+    if not os.access(script, os.X_OK):
+        print(f"错误：脚本不可执行：{script}", file=sys.stderr)
+        return
+
+    try:
+        subprocess.Popen([str(script)])
+    except OSError as e:
+        print(f"错误：执行脚本失败：{script}：{e}", file=sys.stderr)
