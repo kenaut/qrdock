@@ -1,0 +1,11 @@
+[project]
+name = "qrdock"
+version = "0.1.0"
+description = "A lightweight cross-platform system action launcher"
+requires-python = ">=3.10"
+dependencies = [
+    "PyQt6",
+]
+
+[project.scripts]
+qrdock = "main:main"
