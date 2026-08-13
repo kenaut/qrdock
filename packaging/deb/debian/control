@@ -1,0 +1,15 @@
+Source: qrdock
+Section: utils
+Priority: optional
+Maintainer: kenaut <kenaut@example.com>
+Build-Depends: debhelper (>= 13), dh-python, python3-all, python3-setuptools, python3-build, python3-installer, python3-wheel
+Standards-Version: 4.6.2
+Homepage: https://github.com/kenaut/qrdock
+Rules-Requires-Root: no
+
+Package: qrdock
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3-pyqt6, python3-lupa
+Description: A lightweight cross-platform system action launcher
+ Provides quick access to system actions such as shutdown, reboot,
+ logout, lock screen, and suspend.

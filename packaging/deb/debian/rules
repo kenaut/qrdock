@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+# Debian 打包规则：使用 pybuild 构建 wheel 并安装
+
+%:
+	dh $@ --with python3
+
+override_dh_auto_build:
+	python3 -m build --wheel --no-isolation
+
+override_dh_auto_install:
+	python3 -m installer --destdir=debian/qrdock dist/*.whl
+
+override_dh_auto_test:
+	python3 -c "import config.manager, system.linux, ui.launcher, ui.language_dialog, i18n, main"

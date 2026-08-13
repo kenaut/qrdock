@@ -1,4 +1,6 @@
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QRectF
+from PyQt6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
     QApplication,
     QWidget,
@@ -7,12 +9,50 @@ from PyQt6.QtWidgets import (
     QListWidgetItem,
 )
 
-from core.actions import ACTIONS, execute_action
+from i18n import DEFAULT_LANGUAGE, translate
+
+
+def load_icon(path, color="#ffffff", size=20):
+    """加载 SVG 图标并着色为指定颜色"""
+
+    renderer = QSvgRenderer(str(path))
+
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+
+    painter = QPainter(pixmap)
+    renderer.render(painter, QRectF(0, 0, size, size))
+    painter.end()
+
+    # 将非透明像素着色为目标颜色
+    tinted = QPixmap(size, size)
+    tinted.fill(QColor(color))
+    tinted.setMask(pixmap.createMaskFromColor(
+        Qt.GlobalColor.transparent,
+        Qt.MaskMode.MaskInColor,
+    ))
+
+    return QIcon(tinted)
 
 
 class Launcher(QWidget):
-    def __init__(self):
+    def __init__(self, actions, shortcuts=None, language=None):
         super().__init__()
+
+        self.actions = actions
+        self.shortcuts = shortcuts or {}
+        self.language = language or DEFAULT_LANGUAGE
+
+        # 构建快捷键映射：{键: 动作}
+        self.shortcut_actions = {}
+        # 反向映射：{动作id: 键}，用于界面显示
+        self.action_shortcuts = {}
+        for key, action_id in self.shortcuts.items():
+            for action in actions.ACTIONS:
+                if action.get("id") == action_id:
+                    self.shortcut_actions[key] = action
+                    self.action_shortcuts[action_id] = key
+                    break
 
         # 无边框 + 置顶
         self.setWindowFlags(
@@ -100,12 +140,21 @@ class Launcher(QWidget):
 
         self.list_widget.clear()
 
-        for action in ACTIONS:
-            item = QListWidgetItem(action["name"])
+        for action in self.actions.ACTIONS:
+            # 名称 + 快捷键一起显示在文本里
+            shortcut = self.action_shortcuts.get(action.get("id"))
+            text = translate(self.language, action.get("id"))
+            if shortcut:
+                text += f"  [{shortcut}]"
+
+            item = QListWidgetItem(text)
+
+            if "icon" in action:
+                item.setIcon(load_icon(action["icon"]))
 
             item.setData(
                 Qt.ItemDataRole.UserRole,
-                action
+                action,
             )
 
             self.list_widget.addItem(item)
@@ -117,12 +166,19 @@ class Launcher(QWidget):
             Qt.ItemDataRole.UserRole
         )
 
-        execute_action(action)
+        action["func"]()
 
         self.close()
 
     def keyPressEvent(self, event):
         """处理键盘事件"""
+
+        # 快捷键优先处理
+        key_name = event.text().upper()
+        if key_name in self.shortcut_actions:
+            self.shortcut_actions[key_name]["func"]()
+            self.close()
+            return
 
         if event.key() == Qt.Key.Key_Escape:
             self.close()
