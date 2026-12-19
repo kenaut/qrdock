@@ -6,17 +6,14 @@ A lightweight cross-platform system action launcher. Launch it with a global hot
 
 - [English](README.md)
 - [简体中文](docs/zh-CN.md)
-- [繁體中文](docs/zh-TW.md)
-- [日本語](docs/ja.md)
-- [한국어](docs/ko.md)
-- [Español](docs/es.md)
-- [Українська](docs/uk.md)
 
 ## Features
 
 - Quick access to system actions via a launcher window
 - Global hotkey support to summon the launcher
-- 7 built-in languages
+- 7 built-in UI languages
+- Automatic detection of the desktop environment or window manager on Linux (GNOME, KDE Plasma, XFCE, MATE, Cinnamon, i3, Sway, Hyprland, niri, ...), with automatic fallback when a lock, suspend, power, or logout command is unavailable or fails
+- Noctalia Shell (Quickshell) integration: uses its lock screen and lock-and-suspend IPC actions when it is running
 - Configurable via a Lua configuration file
 - Cross-platform: Linux and Windows
 
@@ -29,6 +26,8 @@ A lightweight cross-platform system action launcher. Launch it with a global hot
 | Log Out  | Log out the current user |
 | Lock     | Lock the screen     |
 | Suspend  | Suspend the system  |
+
+On Linux, qrdock detects the desktop environment or window manager (GNOME, KDE Plasma, XFCE, MATE, Cinnamon, i3, Sway, Hyprland, niri, ...) and automatically picks an available method for locking, suspending, shutting down, rebooting, and logging out. If a Noctalia Shell (Quickshell) instance is running, its lock screen and lock-and-suspend IPC actions are preferred. If the preferred command is unavailable or fails, it falls back to alternatives such as `loginctl`, `systemctl`, `shutdown`, and standalone lockers (`swaylock`, `i3lock`, ...).
 
 ## Installation
 
@@ -201,8 +200,15 @@ pip install -e .
 ### Running Tests
 
 ```bash
-python -m pytest
+python -m unittest discover -s tests
 ```
+
+### Releasing
+
+1. Update `version` in `pyproject.toml` and the package manifests (`PKGBUILD`, `packaging/deb/debian/changelog`, `packaging/rpm/qrdock.spec`).
+2. Run `scripts/release.sh`.
+
+The script runs the tests, commits pending changes, creates the version tag, pushes the branch and tag, and triggers the GitHub Actions release workflow to build the distributions and create the GitHub release. See [packaging/pypi/README.md](packaging/pypi/README.md) for optional PyPI publishing setup.
 
 ## License
 

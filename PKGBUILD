@@ -2,7 +2,7 @@
 # Contributor: kenaut
 
 pkgname=qrdock
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="A lightweight cross-platform system action launcher"
 arch=('any')
@@ -20,7 +20,7 @@ pkgver() {
     cd "${srcdir}/${pkgname}"
     # 从 git 生成版本号：优先用最近 tag，否则用提交数+短哈希
     git describe --tags --long 2>/dev/null | sed 's/^v//;s/-/./g' \
-        || printf '0.1.0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+        || printf '0.2.0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
 build() {

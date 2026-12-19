@@ -10,7 +10,7 @@
 #   dnf install qrdock-<版本>.rpm
 
 Name:           qrdock
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        A lightweight cross-platform system action launcher
 
@@ -64,5 +64,8 @@ python3 -m installer --destdir=%{buildroot} dist/*.whl
 %{_bindir}/qrdock
 
 %changelog
+* Sun Dec 20 2026 kenaut <kenaut@example.com> - 0.2.0-1
+- Add automatic Linux desktop/window manager detection
+- Add Noctalia Shell (Quickshell) IPC support
 * Thu Jan 01 2025 kenaut <kenaut@example.com> - 0.1.0-1
 - Initial package

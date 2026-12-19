@@ -6,17 +6,14 @@
 
 - [English](../README.md)
 - [简体中文](zh-CN.md)
-- [繁體中文](zh-TW.md)
-- [日本語](ja.md)
-- [한국어](ko.md)
-- [Español](es.md)
-- [Українська](uk.md)
 
 ## 功能特性
 
 - 通过启动器窗口快速执行系统操作
 - 支持全局快捷键呼出启动器
-- 内置 7 种语言
+- 内置 7 种界面语言
+- 在 Linux 上自动探测桌面环境或窗口管理器（GNOME、KDE Plasma、XFCE、MATE、Cinnamon、i3、Sway、Hyprland、niri 等），并自动选择锁屏、睡眠、关机、重启和注销方式，命令不可用或失败时自动回退
+- 集成 Noctalia Shell（Quickshell）：检测到运行中的实例时，优先使用其锁屏和“锁屏后休眠” IPC 动作
 - 使用 Lua 配置文件自定义
 - 跨平台：支持 Linux 和 Windows
 
@@ -29,6 +26,8 @@
 | 注销 | 注销当前用户 |
 | 锁屏 | 锁定屏幕 |
 | 睡眠 | 进入睡眠状态 |
+
+在 Linux 上，qrdock 会自动识别桌面环境或窗口管理器（GNOME、KDE Plasma、XFCE、MATE、Cinnamon、i3、Sway、Hyprland、niri 等），并为其选择可用的锁屏、睡眠、关机、重启和注销方式；如果检测到正在运行的 Noctalia Shell（Quickshell），会优先使用它的锁屏和“锁屏后休眠” IPC 动作。首选命令不可用或执行失败时，会自动回退到 `loginctl`、`systemctl`、`shutdown` 或独立锁屏程序（`swaylock`、`i3lock` 等）。
 
 ## 安装
 
@@ -201,8 +200,15 @@ pip install -e .
 ### 运行测试
 
 ```bash
-python -m pytest
+python -m unittest discover -s tests
 ```
+
+### 发布
+
+1. 更新 `pyproject.toml` 中的 `version`，并同步 `PKGBUILD`、`packaging/deb/debian/changelog`、`packaging/rpm/qrdock.spec` 中的版本号
+2. 运行 `scripts/release.sh`
+
+脚本会运行测试、提交待提交的改动、创建版本标签并推送分支与标签，然后触发 GitHub Actions 发布工作流构建发行包并创建 GitHub Release。可选的 PyPI 自动发布配置见 [packaging/pypi/README.md](../packaging/pypi/README.md)。
 
 ## 许可证
 

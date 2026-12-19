@@ -32,7 +32,24 @@ username = __token__
 password = pypi-yyyyyyyyyyyyyyyyyyyy
 ```
 
-## 发布流程
+## 自动发布（GitHub Actions）
+
+推送 `X.Y.Z` 格式的版本标签时，`.github/workflows/release.yml` 会自动运行：
+
+1. 在 Python 3.10–3.13 上运行单元测试
+2. 校验标签与 `pyproject.toml` 中的版本号一致
+3. 构建 sdist 和 wheel，并用 `twine check` 校验
+4. 创建 GitHub Release 并上传发行包
+5. 当仓库变量 `PUBLISH_TO_PYPI` 为 `true` 时，通过 PyPI Trusted Publishing 发布到 PyPI
+
+启用 PyPI 自动发布：
+
+1. 在 PyPI 项目的 Publishing 设置中添加 Trusted Publisher：仓库 `kenaut/qrdock`、工作流 `release.yml`、环境 `pypi`
+2. 在 GitHub 仓库 Settings > Secrets and variables > Actions > Variables 中添加 `PUBLISH_TO_PYPI=true`
+
+准备发布时，先更新各文件版本号，然后运行 `scripts/release.sh`，脚本会提交改动、创建标签并推送到远程仓库。
+
+## 手动发布流程
 
 ### 1. 构建发行包
 
@@ -84,7 +101,7 @@ qrdock
 2. 更新 `packaging/deb/debian/changelog`（deb 打包）
 3. 更新 `packaging/rpm/qrdock.spec` 中的 `Version`（RPM 打包）
 4. 更新 `PKGBUILD` 中的 `pkgver`（Arch 打包）
-5. 重新执行上述发布流程
+5. 运行 `scripts/release.sh` 提交、推送并触发 GitHub Actions 发布（或按上方手动流程在本地发布）
 
 ## 注意事项
 

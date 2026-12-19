@@ -1,3 +1,11 @@
+qrdock (0.2.0-1) unstable; urgency=medium
+
+  * Add automatic detection of Linux desktop environments and window managers.
+  * Add Noctalia Shell (Quickshell) IPC support for lock screen and suspend.
+  * Keep documentation in English and Simplified Chinese only.
+
+ -- kenaut <kenaut@example.com>  Sun, 20 Dec 2026 00:18:00 +0800
+
 qrdock (0.1.0-1) unstable; urgency=medium
 
   * Initial release.
